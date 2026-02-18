@@ -1,4 +1,4 @@
-package com.newageapp
+package com.anonymous.newageapp
 
 import android.app.Application
 import android.content.res.Configuration

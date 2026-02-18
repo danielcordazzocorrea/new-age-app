@@ -1,4 +1,4 @@
-package com.newageapp
+package com.anonymous.newageapp
 
 import android.os.Build
 import android.os.Bundle
