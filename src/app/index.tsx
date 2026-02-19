@@ -1,12 +1,84 @@
-import { View, Text } from "react-native"
+import { View, Text, ActivityIndicator, Alert } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import { colors } from "@/theme/colors"
 import { Input } from "@/components/Input"
 import { Button } from "@/components/Button"
-import { router } from "expo-router"
+import { Icon } from "@/components/Icon"
+
 import { styles } from "./styles"
+import { useState, useEffect } from "react"
+import axios from "axios"
+
+type Stock = {
+  symbol: string
+  name: string
+  price: number
+  pl: number | null
+  dy: number | null
+  pvp: number | null
+}
+
 
 export default function Screen() {
+
+    const [symbol, setSymbol] = useState("")
+    const [stock, setStock] = useState<Stock | null>(null)
+    const [error, setError] = useState<string | null>(null)
+    const [loading, setLoading] = useState(false)
+
+
+    async function Show(){
+        if (!symbol.trim()) {
+            Alert.alert("Espaço vazio", "Coloque o código se alguma ação!")
+            return
+        }
+        try{
+            setLoading(true)
+            setStock(null)
+            setError(null)
+
+            const { data } = await axios.get(
+                `https://brapi.dev/api/quote/${symbol}`,
+                {
+                    params: {
+                        modules: "summaryProfile,defaultKeyStatistics,financialData",
+                        token: process.env.EXPO_PUBLIC_API_TOKEN
+                    },
+                }
+            )
+
+            if (!data?.results?.length){
+                throw new Error("Resposta inválida da API")
+            }
+
+            const res = data.results[0]
+            const stockData: Stock = {
+                symbol: res.symbol,
+                name: res.longName,
+                price: res.regularMarketPrice,
+                pl: res.priceEarnings ?? null,
+                dy: res.defaultKeyStatistics?.dividendYield ?? null,
+                pvp: res.defaultKeyStatistics?.priceToBook ?? null,
+            }
+            console.log(res)
+            setStock(stockData)
+
+        } catch (err) {
+            console.log("Erro API:", err)
+            setError("Erro ao carregar dados da ação")
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    function onCancel(){
+        setSymbol("")
+        setStock(null)
+    }
+
+    async function onAdd() {
+        
+    }
     return (
         <View style={ styles.container }>
             <LinearGradient
@@ -17,9 +89,41 @@ export default function Screen() {
             </LinearGradient>
             <View style={ styles.bottom }>
                 <Text style={styles.titlebottom}>Em que você quer investir hoje?</Text>   
-                <Input placeholder="Teste"/>
-                <Button title="API" onPress={() => router.push("teste")}/>
+                <Input placeholder="Coloque o código da ação" onChangeText={setSymbol} value={symbol}/>
+                <Button title="Buscar ação" onPress={() => Show()}/>
             </View>
+
+            { 
+            stock && error === null &&
+                (
+                    <View style={ styles.content }>
+                        <View style={styles.stock}>
+                            <View style={ styles.icons }>
+                                <Icon name="add" size={27} onPress={onAdd}/>
+                                <Icon name="cancel" size={20} onPress={() => onCancel()}/>
+                            </View>
+                            <Text>{stock.name}</Text>
+                            <Text>Preço: {stock.price}</Text>
+                            <Text>P/L: {stock?.pl?.toFixed(2) ?? "-"}</Text>
+                            <Text>Dividend Yield: {stock?.dy?.toFixed(2)}%</Text>
+                            <Text>P/VP: {stock?.pvp?.toFixed(2)}</Text>
+                        </View>
+                    </View>
+                ) 
+            }
+            {
+                error && (
+                    <View> 
+                        <Text>{error}</Text>
+                        <Text>Verifique se você colocou o código certo</Text>
+                    </View>
+                )
+            }
+            {
+                loading && <View style={ styles.loading }>
+                    <ActivityIndicator size="large" />
+                </View>
+            }
         </View>
     )
 }
