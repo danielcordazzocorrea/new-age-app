@@ -5,6 +5,7 @@ const ITEMS_STORAGE_KEY = "@budget:itens"
 export type ItemStorageType = {
     id: string
     name: string
+    symbol: string
     quantity: number
     price: number
     total: number
@@ -37,8 +38,19 @@ export async function add(item: ItemStorageType) {
     }
 }
 
+async function remove(id: string) {
+    try{
+        const response = await get()
+        const updated = response.filter(item => item.id !== id)
+        save(updated)
+    } catch (error){
+        throw error
+    }
+
+}
+
 export const ItemStorage = {
     get,
     add,
-
+    remove,
 }

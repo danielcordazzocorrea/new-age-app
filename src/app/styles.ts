@@ -6,9 +6,9 @@ export const styles = StyleSheet.create({
         backgroundColor: "#eaeaea"
     },
     header: {
-        height: "25%",
         justifyContent: "flex-end",
-        paddingVertical: 40,
+        paddingTop: 150,
+        paddingBottom: 50,
         paddingHorizontal: 20,
     },
     bottom: {
@@ -63,5 +63,25 @@ export const styles = StyleSheet.create({
         borderTopEndRadius: 20,
         borderTopStartRadius: 20,
         gap: 10,
+    },
+    error: {
+        fontSize: 20,
+        marginVertical: 10,
+    },
+    result: {
+        backgroundColor: "white",
+        borderRadius: 20,
+        margin: 5,
+        height: 100,
+        width: 150,
+        justifyContent: "center",
+    },
+    results: {
+        justifyContent: "center",
+        alignItems: "center",
+        flexDirection: "row",
+    },
+    resultText: {
+        textAlign: "center",
     }
 })

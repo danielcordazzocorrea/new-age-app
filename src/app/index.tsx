@@ -5,6 +5,8 @@ import { Input } from "@/components/Input"
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 
+import { MaterialIcons } from "@expo/vector-icons"
+
 import { styles } from "./styles"
 import { useState, useEffect } from "react"
 import axios from "axios"
@@ -86,12 +88,15 @@ export default function Screen() {
         const item: ItemStorageType = {
             id: Math.random().toString(36).substring(2, 9),
             name: stock.name,
+            symbol: stock.symbol,
             price: stock.price,
             quantity: Number(quantity),
             total: Number(quantity) * Number(stock.price)
         }
         await ItemStorage.add(item)
         const response = await ItemStorage.get()
+        setShowModal(false)
+        Alert.alert("Sucesso!", "Ação adicionada com sucesso!")
         console.log(response)
     }
     return (
@@ -135,16 +140,14 @@ export default function Screen() {
             }
             {
                 error && (
-                    <View> 
-                        <Text>{error}</Text>
-                        <Text>Verifique se você colocou o código certo</Text>
+                    <View style={ styles.content }>
+                        <View style={ styles.stock }>
+                            <MaterialIcons name="error" size={24} color="red"/>
+                            <Text style={styles.error}>{error}</Text>
+                            <Text>Verifique se você colocou o código certo</Text>
+                        </View>
                     </View>
                 )
-            }
-            {
-                loading && <View style={ styles.loading }>
-                    <ActivityIndicator size="large" />
-                </View>
             }
         </View>
     )
